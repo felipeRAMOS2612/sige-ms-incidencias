@@ -21,9 +21,11 @@ Create a `.env` in this folder, or set the same variables in the environment:
 The Oracle instance is shared with the other SIGE operations microservices and is
 provisioned outside this repository.
 
-**`DB_SYNC` must be `false` against the shared schema.** This service declares only the
-`INCIDENTS` entity, so `synchronize` treats every other service's table as drift. Use
-`true` only against a throwaway local database.
+**`DB_SYNC` must be `false` against the shared schema.** `synchronize` only touches the
+`INCIDENTS` table, so the other services' tables are safe. The danger is inside this one:
+it drops any column that exists in `INCIDENTS` but is not declared in the entity. If the DBA
+adds a column here, `DB_SYNC=true` deletes it on the next boot. Use `true` only against a
+throwaway local database.
 
 ## Run it
 
